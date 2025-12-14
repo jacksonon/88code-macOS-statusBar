@@ -62,5 +62,4 @@ setup(
     version=read_version(),
     options={"py2app": OPTIONS},
     setup_requires=["py2app"],
-    install_requires=["rumps", "requests"],
 )
