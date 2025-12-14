@@ -1086,7 +1086,7 @@ def _alert_buttons(title: str, message: str, buttons: list[str]) -> int:
 # 配置与常量
 # ---------------------------
 
-CONFIG_DIR = os.path.join(os.path.expanduser("~"), ".packycode")
+CONFIG_DIR = os.path.join(os.path.expanduser("~"), ".ggcode")
 CONFIG_FILE = os.path.join(CONFIG_DIR, "config.json")
 DEFAULT_UPDATE_REPO = "jacksonon/packycode-macos-statusbar"
 
@@ -1127,25 +1127,26 @@ DEFAULT_CONFIG = {
 # 参考 packycode-cost/api/config.ts
 ACCOUNT_ENV = {
     "shared": {
-        "base": "https://www.packycode.com",
-        "dashboard": "https://www.packycode.com/dashboard",
-        "pricing": "https://www.packycode.com/pricing",
+        "base": "https://www.88code.ai",
+        "dashboard": "https://www.88code.ai/user-dashboard",
+        "pricing": "https://www.88code.ai/pricing",
     },
     "private": {
-        "base": "https://share.packycode.com",
-        "dashboard": "https://share.packycode.com/dashboard",
-        "pricing": "https://share.packycode.com/pricing",
+        "base": "https://www.88code.ai",
+        "dashboard": "https://www.88code.ai/user-dashboard",
+        "pricing": "https://www.88code.ai/pricing",
     },
     "codex_shared": {
-        "base": "https://codex.packycode.com",
-        "dashboard": "https://codex.packycode.com/dashboard",
-        "pricing": "https://codex.packycode.com/pricing",
+        "base": "https://www.88code.ai",
+        "dashboard": "https://www.88code.ai/user-dashboard",
+        "pricing": "https://www.88code.ai/pricing",
     },
 }
 
 USER_INFO_PATH = "/api/backend/users/info"
 USAGE_STATS_PATH_TMPL = "/api/backend/users/{user_id}/usage-stats?days=7"
-SUBSCRIPTIONS_PATH = "/api/backend/subscriptions?page=1&per_page=5"
+SUBSCRIPTIONS_PATH = "/admin-api/cc-admin/system/subscription/my"
+MODEL_STATS_PATH = "/admin-api/cc-admin/user/model-stats"
 
 # 候选图标
 def _resource_path_candidate(filename: str) -> Optional[str]:
@@ -1280,10 +1281,10 @@ def find_icon() -> Optional[str]:
 # ---------------------------
 
 
-class PackycodeStatusApp(rumps.App):
+class GGCodeStatusApp(rumps.App):
     def __init__(self):
         icon = find_icon()
-        super().__init__("PackyCode", icon=icon, title="")
+        super().__init__("GGCode", icon=icon, title="")
 
         self._cfg = load_config()
         # 应用语言设置
@@ -1318,10 +1319,6 @@ class PackycodeStatusApp(rumps.App):
 
         self.info_requests = rumps.MenuItem(_t("requests_placeholder"))
         self.info_requests.set_callback(None)
-
-        # 使用统计扩展
-        self.info_usage_span = rumps.MenuItem(_t("usage_span_placeholder"))
-        self.info_usage_span.set_callback(None)
 
         self.info_monthly = rumps.MenuItem(_t("monthly_placeholder"))
         self.info_monthly.set_callback(None)
@@ -1406,7 +1403,6 @@ class PackycodeStatusApp(rumps.App):
             self.info_title,
             self.info_daily,
             self.info_requests,
-            self.info_usage_span,
             self.info_monthly,
             self.info_cycle,
         ]
@@ -1420,14 +1416,11 @@ class PackycodeStatusApp(rumps.App):
             self.info_last,
             None,
             rumps.MenuItem(_t("menu_refresh"), callback=self.refresh_now),
-            {_t("menu_account"): self._build_account_menu_items()},
-            {_t("menu_title_format"): self._build_title_menu_items()},
             {_t("menu_ring"): self._build_ring_menu_items()},
             {_t("menu_language"): self._build_language_menu_items()},
             rumps.MenuItem(_t("menu_set_token"), callback=self.set_token),
             rumps.MenuItem(_t("menu_toggle_hidden"), callback=self.toggle_hidden),
             rumps.MenuItem(_t("menu_open_dashboard"), callback=self.open_dashboard),
-            rumps.MenuItem(_t("menu_latency_monitor"), callback=self.open_latency_monitor),
             rumps.MenuItem(_t("menu_check_update"), callback=self.check_update_now),
             # 移除根目录“在线更新”入口，改由“检查更新”对话框触发
             {_t("menu_affiliates"): self._build_affiliates_menu_items()},
@@ -1522,8 +1515,7 @@ class PackycodeStatusApp(rumps.App):
 
     def _build_affiliates_menu_items(self):
         return [
-            rumps.MenuItem("PackyCode", callback=self.open_affiliate_packycode),
-            rumps.MenuItem("Codex", callback=self.open_affiliate_codex),
+            rumps.MenuItem("88Code", callback=self.open_affiliate_88code),
         ]
 
     def _update_language_checkmarks(self):
@@ -1620,14 +1612,8 @@ class PackycodeStatusApp(rumps.App):
         base, dashboard = self._get_base_and_dashboard()
         webbrowser.open(dashboard or base)
 
-    def open_latency_monitor(self, _: Optional[rumps.MenuItem] = None):
-        webbrowser.open("https://status.packyapi.com/")
-
-    def open_affiliate_packycode(self, _: Optional[rumps.MenuItem] = None):
-        webbrowser.open("https://www.packycode.com/?aff=prr4jxm7")
-
-    def open_affiliate_codex(self, _: Optional[rumps.MenuItem] = None):
-        webbrowser.open("https://codex.packycode.com/?aff=prr4jxm7")
+    def open_affiliate_88code(self, _: Optional[rumps.MenuItem] = None):
+        webbrowser.open("https://www.88code.ai/register?ref=3JQWCD")
 
     # ------------- 更新检测 -------------
     def _parse_version_tuple(self, v: str) -> Tuple[int, int, int]:
@@ -1653,7 +1639,7 @@ class PackycodeStatusApp(rumps.App):
         try:
             headers = {
                 "Accept": "application/vnd.github+json",
-                "User-Agent": "PackyCode-StatusBar/1.0",
+                "User-Agent": "GGCode-StatusBar/1.0",
             }
             resp = requests.get(api, headers=headers, timeout=10)
             if resp.status_code >= 400:
@@ -1693,7 +1679,7 @@ class PackycodeStatusApp(rumps.App):
         api = f"https://api.github.com/repos/{repo}/releases/latest"
         headers = {
             "Accept": "application/vnd.github+json",
-            "User-Agent": "PackyCode-StatusBar/1.0",
+            "User-Agent": "GGCode-StatusBar/1.0",
         }
         resp = requests.get(api, headers=headers, timeout=10)
         if resp.status_code >= 400:
@@ -2192,19 +2178,35 @@ open "$TARGET_APP"
             except Exception:
                 sub_period = None
             self._last_sub_period = sub_period
-            # 尝试拉取周期用量（若接口提供，覆盖“每月”统计的已用/上限）
+            # 尝试拉取周期用量（若接口提供，覆盖"每月"统计的已用/上限）
             try:
                 cycle_amt = self._maybe_fetch_cycle_amount()
                 if cycle_amt is not None:
-                    spent, limit = cycle_amt
+                    spent, limit, credits = cycle_amt
                     self._last_cycle_spent = spent
                     self._last_cycle_limit = limit
+                    self._last_current_credits = credits
                 else:
                     self._last_cycle_spent = None
                     self._last_cycle_limit = None
+                    self._last_current_credits = None
             except Exception:
                 self._last_cycle_spent = None
                 self._last_cycle_limit = None
+                self._last_current_credits = None
+            # 尝试拉取今日模型统计
+            try:
+                today = datetime.date.today()
+                # 构建URL编码的日期时间字符串
+                import urllib.parse
+                start_dt = f"{today.strftime('%Y-%m-%d')}T00:00:00+08:00"
+                end_dt = f"{today.strftime('%Y-%m-%d')}T23:59:59+08:00"
+                start_encoded = urllib.parse.quote(start_dt)
+                end_encoded = urllib.parse.quote(end_dt)
+                model_stats = self._maybe_fetch_model_stats(start_encoded, end_encoded)
+            except Exception:
+                model_stats = None
+            self._last_model_stats = model_stats
             self._last_error = None
             self._update_ui_from_info(info, usage, sub_period)
         except Exception as e:
@@ -2212,6 +2214,8 @@ open "$TARGET_APP"
             self._last_sub_period = None
             self._last_cycle_spent = None
             self._last_cycle_limit = None
+            self._last_current_credits = None
+            self._last_model_stats = None
             self._update_ui_error(e)
 
     def _fetch_user_info(self) -> Optional[Dict[str, Any]]:
@@ -2219,24 +2223,10 @@ open "$TARGET_APP"
         if not token:
             raise LocalizedError("error_no_token")
 
-        base, _dashboard = self._get_base_and_dashboard()
-        url = f"{base}{USER_INFO_PATH}"
-
-        headers = {
-            "Authorization": f"Bearer {token}",
-            "Accept": "application/json",
-            "User-Agent": "PackyCode-StatusBar/1.0",
-        }
-
-        resp = requests.get(url, headers=headers, timeout=10)
-        if resp.status_code >= 400:
-            raise LocalizedError("error_http", code=resp.status_code)
-
-        data = resp.json()
-        # 兼容 { success, data } 或直接数据
-        if isinstance(data, dict) and "data" in data and isinstance(data["data"], dict):
-            return data["data"]
-        return data
+        # 88code.ai 不再使用独立的用户信息接口
+        # 所有数据从订阅接口和模型统计接口获取
+        # 返回空字典以兼容现有逻辑
+        return {}
 
     def _maybe_fetch_usage_stats(self) -> Optional[Dict[str, Any]]:
         """Token 为 JWT 时，调用 codex 接口获取使用次数统计。
@@ -2263,7 +2253,7 @@ open "$TARGET_APP"
         headers = {
             "Authorization": f"Bearer {token}",
             "Accept": "application/json",
-            "User-Agent": "PackyCode-StatusBar/1.0",
+            "User-Agent": "GGCode-StatusBar/1.0",
         }
         resp = requests.get(url, headers=headers, timeout=10)
         if resp.status_code >= 400:
@@ -2273,23 +2263,21 @@ open "$TARGET_APP"
         except Exception:
             return None
 
-    def _maybe_fetch_cycle_amount(self) -> Optional[Tuple[Optional[float], Optional[float]]]:
-        """调用订阅接口，尝试获取当前周期的已用金额与限额。
+    def _maybe_fetch_cycle_amount(self) -> Optional[Tuple[Optional[float], Optional[float], Optional[float]]]:
+        """调用订阅接口，尝试获取当前周期的已用金额、限额和剩余额度。
 
-        返回 (spent_usd, limit_usd)。若接口无相关字段则返回 None。
+        返回 (spent_usd, limit_usd, current_credits)。若接口无相关字段则返回 None。
         """
         token = (self._cfg.get("token") or "").strip()
-        if not token or not _is_probable_jwt(token):
+        if not token:
             return None
 
-        # 仅 codex_shared/私有等存在订阅；沿用 codex 环境以获取周期信息
-        env = ACCOUNT_ENV.get("codex_shared", ACCOUNT_ENV["shared"])  # type: ignore
-        base = env["base"]
+        base, _ = self._get_base_and_dashboard()
         url = f"{base}{SUBSCRIPTIONS_PATH}"
         headers = {
             "Authorization": f"Bearer {token}",
             "Accept": "application/json",
-            "User-Agent": "PackyCode-StatusBar/1.0",
+            "User-Agent": "GGCode-StatusBar/1.0",
         }
         try:
             resp = requests.get(url, headers=headers, timeout=10)
@@ -2299,13 +2287,15 @@ open "$TARGET_APP"
         except Exception:
             return None
 
+        # 新接口返回格式: { "code": 0, "data": [...], ... }
         items = payload.get("data") if isinstance(payload, dict) else None
         if not isinstance(items, list) or not items:
             return None
 
+        # 选择第一个活跃的订阅，或直接选择第一个
         selected = None
         for it in items:
-            if isinstance(it, dict) and it.get("status") == "active":
+            if isinstance(it, dict) and it.get("isActive"):
                 selected = it
                 break
         if selected is None:
@@ -2322,27 +2312,26 @@ open "$TARGET_APP"
                         pass
             return None
 
-        # 常见字段名猜测：尽量只取“当前周期”的字段
-        spent = _get_float(selected, [
-            "current_period_spent_usd",
-            "current_period_spent",
-            "period_spent_usd",
-            "period_spent",
-        ])
-        limit = _get_float(selected, [
-            "current_period_budget_usd",
-            "current_period_limit_usd",
-            "period_budget_usd",
-            "period_limit_usd",
-        ])
-        if spent is None and limit is None:
-            return None
-        return (spent, limit)
+        # 新数据结构中的字段：currentCredits（剩余额度）、subscriptionPlan.creditLimit（总额度）
+        current_credits = _get_float(selected, ["currentCredits"])
+
+        # 从subscriptionPlan中获取总额度
+        plan = selected.get("subscriptionPlan")
+        credit_limit = None
+        if isinstance(plan, dict):
+            credit_limit = _get_float(plan, ["creditLimit"])
+
+        # 计算已用金额 = 总额度 - 剩余额度
+        if current_credits is not None and credit_limit is not None:
+            spent = credit_limit - current_credits
+            return (spent, credit_limit, current_credits)
+
+        return None
 
     def _maybe_fetch_subscription_period(self) -> Optional[Tuple[datetime.date, datetime.date]]:
         """调用订阅接口，返回 (current_period_start_date, current_period_end_date)。
 
-        - 优先选取 status == 'active' 的订阅；若无则取第一条。
+        - 优先选取 isActive 的订阅；若无则取第一条。
         - 失败或无数据返回 None。
         """
         token = (self._cfg.get("token") or "").strip()
@@ -2355,13 +2344,13 @@ open "$TARGET_APP"
         headers = {
             "Authorization": f"Bearer {token}",
             "Accept": "application/json",
-            "User-Agent": "PackyCode-StatusBar/1.0",
+            "User-Agent": "GGCode-StatusBar/1.0",
         }
 
-        resp = requests.get(url, headers=headers, timeout=10)
-        if resp.status_code >= 400:
-            return None
         try:
+            resp = requests.get(url, headers=headers, timeout=10)
+            if resp.status_code >= 400:
+                return None
             payload = resp.json()
         except Exception:
             return None
@@ -2372,7 +2361,7 @@ open "$TARGET_APP"
 
         selected = None
         for it in items:
-            if isinstance(it, dict) and it.get("status") == "active":
+            if isinstance(it, dict) and it.get("isActive"):
                 selected = it
                 break
         if selected is None:
@@ -2381,23 +2370,75 @@ open "$TARGET_APP"
             return None
 
         try:
-            start_s = (selected.get("current_period_start") or "").replace("Z", "+00:00")
-            end_s = (selected.get("current_period_end") or "").replace("Z", "+00:00")
+            # 新接口数据格式: "2025-12-14 14:52:15"
+            start_s = (selected.get("startDate") or "").strip()
+            end_s = (selected.get("endDate") or "").strip()
             if not start_s or not end_s:
                 return None
-            ds = datetime.datetime.fromisoformat(start_s).date()
-            de = datetime.datetime.fromisoformat(end_s).date()
+            # 解析格式 "YYYY-MM-DD HH:MM:SS"
+            ds = datetime.datetime.strptime(start_s, "%Y-%m-%d %H:%M:%S").date()
+            de = datetime.datetime.strptime(end_s, "%Y-%m-%d %H:%M:%S").date()
             return (ds, de)
         except Exception:
             return None
 
+    def _maybe_fetch_model_stats(self, start_date: str, end_date: str, period: str = "daily") -> Optional[Dict[str, Any]]:
+        """调用模型统计接口，获取指定时间范围内的模型使用统计。
+
+        参数：
+        - start_date: 开始日期，格式如 "2025-12-14T00:00:00+08:00"
+        - end_date: 结束日期，格式如 "2025-12-14T23:59:59+08:00"
+        - period: 统计周期，默认 "daily"
+
+        返回示例：
+        {
+          "data": [
+            {
+              "model": "gpt-5.1-codex-max",
+              "requests": 14,
+              "inputTokens": 326586,
+              "outputTokens": 4374,
+              "formatted": {
+                "total": "$0.460341",
+                "input": "$0.408233",
+                ...
+              }
+            },
+            ...
+          ]
+        }
+        失败或不可用时返回 None。
+        """
+        token = (self._cfg.get("token") or "").strip()
+        if not token:
+            return None
+
+        base, _ = self._get_base_and_dashboard()
+        url = f"{base}{MODEL_STATS_PATH}?startDate={start_date}&endDate={end_date}&period={period}"
+
+        headers = {
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/json",
+            "User-Agent": "GGCode-StatusBar/1.0",
+        }
+
+        try:
+            resp = requests.get(url, headers=headers, timeout=10)
+            if resp.status_code >= 400:
+                return None
+            payload = resp.json()
+            return payload
+        except Exception:
+            return None
+
     def _update_ui_from_info(self, info: Optional[Dict[str, Any]], usage: Optional[Dict[str, Any]], sub_period: Optional[Tuple[datetime.date, datetime.date]]):
-        if not info:
+        # 88code.ai 新逻辑：即使info为空字典，也继续显示数据（从订阅和模型统计接口获取）
+        # 只有当info为None时才显示"无数据"
+        if info is None:
             self.info_title.title = _t("status_no_data")
             self.title = "" if self._cfg.get("hidden") else _t("title_no_data")
             self.info_last.title = _t("last_update_prefix", time=now_str())
             self.info_requests.title = _t("requests_prefix", val="-")
-            self.info_usage_span.title = _t("usage_span_prefix", val="-")
             self.info_cycle.title = _t("cycle_placeholder")
             self.info_renew.title = _t("renew_placeholder")
             self._update_token_status()
@@ -2409,64 +2450,69 @@ open "$TARGET_APP"
             return
 
         # 解析字段（参考 packycode-cost UserApiResponse 与转换逻辑）
-        daily_limit = parse_float(info.get("daily_budget_usd"))
-        daily_spent = parse_float(info.get("daily_spent_usd"))
-        monthly_limit = parse_float(info.get("monthly_budget_usd"))
-        monthly_spent = parse_float(info.get("monthly_spent_usd"))
-        # 周期覆盖：若订阅接口返回周期用量/限额，则应用到“月度/周期”展示
-        try:
-            if getattr(self, "_last_cycle_spent", None) is not None:
-                monthly_spent = float(self._last_cycle_spent)  # type: ignore[arg-type]
-            if getattr(self, "_last_cycle_limit", None) is not None:
-                monthly_limit = float(self._last_cycle_limit)  # type: ignore[arg-type]
-        except Exception:
-            pass
-        # 若订阅接口提供了当前周期用量/限额，则覆盖“每月”统计
-        try:
-            if getattr(self, "_last_cycle_spent", None) is not None:
-                monthly_spent = float(self._last_cycle_spent)  # type: ignore[arg-type]
-            if getattr(self, "_last_cycle_limit", None) is not None:
-                monthly_limit = float(self._last_cycle_limit)  # type: ignore[arg-type]
-        except Exception:
-            pass
-        balance_str = info.get("balance_usd")
-        balance = parse_float(balance_str) if balance_str is not None else None
+        # 从模型统计中获取今日花费和请求数
+        daily_spent = 0.0
+        today_calls = 0
+        model_stats = getattr(self, "_last_model_stats", None)
+        if model_stats and isinstance(model_stats, dict):
+            try:
+                data = model_stats.get("data", [])
+                if isinstance(data, list):
+                    for item in data:
+                        if isinstance(item, dict):
+                            # 累加请求数
+                            requests = item.get("requests", 0)
+                            if isinstance(requests, (int, float)):
+                                today_calls += int(requests)
+                            # 累加花费（从formatted.total中解析）
+                            formatted = item.get("formatted", {})
+                            if isinstance(formatted, dict):
+                                total_str = formatted.get("total", "$0.00")
+                                # 去除美元符号并转换为浮点数
+                                try:
+                                    total_val = float(total_str.replace("$", "").replace(",", ""))
+                                    daily_spent += total_val
+                                except Exception:
+                                    pass
+            except Exception:
+                pass
 
-        # 使用次数接口（若为 JWT）
-        today_calls: Optional[int] = None
-        span_desc: Optional[str] = None
+        # 从旧接口获取每日限额（如果有）
+        daily_limit = parse_float(info.get("daily_budget_usd"))
+        # 如果没有每日限额，设为0
+        if daily_limit is None:
+            daily_limit = 0.0
+
+        # 周期数据：从订阅接口获取
+        monthly_spent = 0.0
+        monthly_limit = 0.0
+        try:
+            if getattr(self, "_last_cycle_spent", None) is not None:
+                monthly_spent = float(self._last_cycle_spent)  # type: ignore[arg-type]
+            if getattr(self, "_last_cycle_limit", None) is not None:
+                monthly_limit = float(self._last_cycle_limit)  # type: ignore[arg-type]
+        except Exception:
+            pass
+
+        # 余额：优先从订阅接口的currentCredits获取，否则使用旧接口的balance_usd
+        balance = None
+        # 尝试从订阅接口获取剩余额度
+        current_credits = getattr(self, "_last_current_credits", None)
+        if current_credits is not None:
+            balance = current_credits
+        else:
+            # 如果订阅接口没有返回，从旧接口获取
+            balance_str = info.get("balance_usd")
+            balance = parse_float(balance_str) if balance_str is not None else None
+
+        # 使用次数接口（若为 JWT）- 保留旧逻辑作为后备
         if usage and isinstance(usage, dict):
             try:
                 tu = usage.get("today_usage") or {}
-                if tu and tu.get("api_calls") is not None:
+                if tu and tu.get("api_calls") is not None and today_calls == 0:
                     today_calls = int(tu.get("api_calls"))
             except Exception:
-                today_calls = None
-            try:
-                trend = usage.get("daily_trend") or []
-                if isinstance(trend, list) and trend:
-                    # 使用最近 7 天的数据计算调用总数与日均
-                    normalized = []
-                    for it in trend:
-                        if not isinstance(it, dict):
-                            continue
-                        try:
-                            calls = int(it.get("api_calls", 0))
-                        except Exception:
-                            continue
-                        normalized.append({
-                            "date": str(it.get("date") or ""),
-                            "api_calls": calls,
-                        })
-                    # 按日期倒序取最近 7 条（接口可能返回超过 7 天的历史）
-                    normalized.sort(key=lambda x: x["date"], reverse=True)
-                    recent = normalized[:7]
-                    total = sum(it["api_calls"] for it in recent)
-                    cnt = len(recent)
-                    if cnt > 0:
-                        span_desc = _t("usage_span_desc", total=total, avg=round_half_up(total / cnt))
-            except Exception:
-                span_desc = None
+                pass
 
         daily_remaining = max(0.0, daily_limit - daily_spent) if daily_limit else 0.0
         monthly_remaining = max(0.0, monthly_limit - monthly_spent) if monthly_limit else 0.0
@@ -2478,17 +2524,17 @@ open "$TARGET_APP"
             if daily_limit > 0
             else _t("daily_no_limit", spent=f"{daily_spent:.2f}")
         )
-        if today_calls is not None:
-            self.info_requests.title = _t("requests_prefix", val=today_calls)
-        else:
-            self.info_requests.title = _t("requests_prefix", val="-")
 
-        self.info_usage_span.title = _t("usage_span_prefix", val=span_desc) if span_desc else _t("usage_span_placeholder")
         self.info_monthly.title = (
             _t("monthly_full", spent=f"{monthly_spent:.2f}", limit=f"{monthly_limit:.2f}", remain=f"{monthly_remaining:.2f}")
             if monthly_limit > 0
             else _t("monthly_no_limit", spent=f"{monthly_spent:.2f}")
         )
+        # 显示请求数（从模型统计获取）
+        if today_calls > 0:
+            self.info_requests.title = _t("requests_prefix", val=today_calls)
+        else:
+            self.info_requests.title = _t("requests_prefix", val="-")
 
         # 周期与续费提醒（优先使用订阅 current_period_start/end；其次 plan_expires_at；否则按自然月）
         today = datetime.date.today()
@@ -2581,61 +2627,23 @@ open "$TARGET_APP"
 
     # ------------- 标题格式化 -------------
     def _make_title(self, info: Dict[str, Any], usage: Optional[Dict[str, Any]]) -> str:
-        # 构造上下文
-        daily_limit = parse_float(info.get("daily_budget_usd"))
-        daily_spent = parse_float(info.get("daily_spent_usd"))
-        monthly_limit = parse_float(info.get("monthly_budget_usd"))
-        monthly_spent = parse_float(info.get("monthly_spent_usd"))
-        balance_str = info.get("balance_usd")
-        balance = parse_float(balance_str) if balance_str is not None else None
-        # 从 usage 获取今日调用数
-        daily_requests: Optional[int] = None
-        if usage and isinstance(usage, dict):
-            try:
-                tu = usage.get("today_usage") or {}
-                if tu and tu.get("api_calls") is not None:
-                    daily_requests = int(tu.get("api_calls"))
-            except Exception:
-                daily_requests = None
+        # 88code.ai 新逻辑：仅显示周期的"使用金额/全部金额"
+        # 从订阅接口获取周期数据
+        monthly_spent = 0.0
+        monthly_limit = 0.0
+        try:
+            if getattr(self, "_last_cycle_spent", None) is not None:
+                monthly_spent = float(self._last_cycle_spent)  # type: ignore[arg-type]
+            if getattr(self, "_last_cycle_limit", None) is not None:
+                monthly_limit = float(self._last_cycle_limit)  # type: ignore[arg-type]
+        except Exception:
+            pass
 
-        d_pct = 0.0
-        m_pct = 0.0
-        if daily_limit > 0:
-            d_pct = min(100.0, (daily_spent / daily_limit) * 100.0)
+        # 格式：已用/总额
         if monthly_limit > 0:
-            m_pct = min(100.0, (monthly_spent / monthly_limit) * 100.0)
-
-        ctx = {
-            "d_spent": f"{daily_spent:.1f}",
-            "d_limit": f"{daily_limit:.0f}",
-            "d_pct": f"{d_pct:.0f}",
-            "m_spent": f"{monthly_spent:.1f}",
-            "m_limit": f"{monthly_limit:.0f}",
-            "m_pct": f"{m_pct:.0f}",
-            "bal": f"{balance:.2f}" if balance is not None else "-",
-            "d_req": str(daily_requests) if daily_requests is not None else "-",
-        }
-
-        mode = self._cfg.get("title_mode", "percent")
-        include_requests = bool(self._cfg.get("title_include_requests"))
-        if mode == "percent":
-            # 缺省百分比样式
-            title = f"D {ctx['d_pct']}% | M {ctx['m_pct']}%"
-            if include_requests and daily_requests is not None:
-                title = f"{title} | {_t('title_req_label')} {ctx['d_req']}"
-            return title
-        elif mode == "custom":
-            tpl = self._cfg.get("title_custom") or DEFAULT_CONFIG["title_custom"]
-            title = _safe_format_template(tpl, ctx)
-            if include_requests and daily_requests is not None and "{d_req}" not in tpl:
-                title = f"{title} | {_t('title_req_label')} {ctx['d_req']}"
-            return title
+            return f"{monthly_spent:.1f}/{monthly_limit:.0f}"
         else:
-            # 兜底：百分比
-            title = f"D {ctx['d_pct']}% | M {ctx['m_pct']}%"
-            if include_requests and daily_requests is not None:
-                title = f"{title} | {_t('title_req_label')} {ctx['d_req']}"
-            return title
+            return f"{monthly_spent:.1f}"
 
     # ------------- 圆环图标渲染 -------------
     def _compute_ring_text(self, percent: int) -> str:
@@ -3002,4 +3010,4 @@ def _fmt_remaining(sec: int) -> str:
 
 
 if __name__ == "__main__":
-    PackycodeStatusApp().run()
+    GGCodeStatusApp().run()

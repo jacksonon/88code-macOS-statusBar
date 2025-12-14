@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# PackyCode macOS .app build script (py2app)
+# GGCode macOS .app build script (py2app)
 # Usage:
 #   bash build_app.sh            # build with venv, install deps, create .app
 #   bash build_app.sh --open     # build and open the .app
@@ -21,7 +21,7 @@ for arg in "$@"; do
     --no-venv) USE_VENV=0 ;;
     -h|--help)
       cat <<'USAGE'
-PackyCode .app build script
+GGCode .app build script
 
 Options:
   --clean     Remove build/ and dist/ before building
@@ -94,7 +94,7 @@ fi
 echo "[build] Running py2app ..."
 ${PY} setup.py py2app -q
 
-APP_PATH="dist/PackyCode.app"
+APP_PATH="dist/GGCode.app"
 if [[ -d "${APP_PATH}" ]]; then
   echo "[ok] Built: ${APP_PATH}"
   if [[ -f "${APP_PATH}/Contents/Resources/icon.png" ]]; then

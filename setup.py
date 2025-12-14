@@ -18,9 +18,9 @@ def read_version():
     return "0.0.0"
 
 APP = ["main.py"]
-APP_NAME = "PackyCode"
+APP_NAME = "GGCode"
 
-# 本仓库内置图标路径（请将 PNG 放置在 packycode/assets/icon.png）
+# 本仓库内置图标路径（请将 PNG 放置在 ggcode/assets/icon.png）
 BASE_DIR = os.path.dirname(__file__)
 ICON_SRC = os.path.join(BASE_DIR, "assets", "icon.png")
 
